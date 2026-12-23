@@ -194,8 +194,8 @@
 <body><main class="page" id="app"></main><div id="modal"></div>
 <script>
 /* ENGINE */
-/* Hex Havoc — original game engine, TEST 0.3.3 */
-const VERSION="0.3.3", BASE_HAND=8, MAX_GUARD=6, ROLES=["Focus","Twist","Burst"];
+/* Hex Havoc — original game engine, TEST 0.4.0 */
+const VERSION="0.4.0", BASE_HAND=8, MAX_GUARD=6, ROLES=["Focus","Twist","Burst"];
 const SCHOOLS={
  ember:{name:"Ember",icon:"🔥",color:"#ff783f"},
  grove:{name:"Grove",icon:"🌿",color:"#85d364"},
@@ -203,65 +203,65 @@ const SCHOOLS={
  mirage:{name:"Mirage",icon:"🪞",color:"#5edaf8"},
  astral:{name:"Astral",icon:"✦",color:"#f7a8fd"}
 };
-const WIZARDS=[["bramble","Bramble the Unruly","🌵","#80c979"],["tess","Tess the Hex Mechanic","⚙️","#f0b95c"],["blot","Baron Blot","🦑","#a990ff"],["mungo","Mungo Mudcap","🍄","#ef8a69"],["nova","Nova Nightjar","🦉","#79c8e9"],["snag","Snaggle Spark","🧨","#f66e59"],["puck","Professor Puddle","🐸","#67d6b3"],["crumb","Dame Crumble","🍪","#e9a66d"]];
+const WIZARDS=[["bramble","Prickbeard the Asshole","🌵","#80c979"],["tess","Tess the Crapmancer","⚙️","#f0b95c"],["blot","Blot the Snot Lord","🦑","#a990ff"],["mungo","Mungo the Fungal Fuckup","🍄","#ef8a69"],["nova","Nova the Night Sharter","🦉","#79c8e9"],["snag","Snaggle the Dickhead","🧨","#f66e59"],["puck","Puck the Pond Pisser","🐸","#67d6b3"],["crumb","Crumb the Crusty Bastard","🍪","#e9a66d"]];
 const PERSONALITIES=["Berserker","Survivor","Trickster","Opportunist","Gambler","Tactician"];
 const E=(kind,target,amount)=>({kind,target,amount});
 const d=(n,t="chosen")=>E("damage",t,n),h=n=>E("heal","self",n),g=n=>E("guard","self",n),p=n=>E("boost","self",n),r=()=>E("relic","self",1),dr=n=>E("draw","self",n),st=(n=1)=>E("drain","chosen",n),ds=t=>E("discard",t,1),sh=t=>E("shatter",t,1);
 const rows=[
-["ember","Focus","Cinder Rat",1,[d(2,"random")]],["ember","Focus","Kettle Fiend",2,[d(3,"chosen")]],["ember","Focus","Soot Baron",2,[d(2,"strongest"),g(1)]],["ember","Focus","Furnace Imp",3,[d(2,"all"),h(1)]],
-["grove","Focus","Mud Oracle",1,[h(2),d(1,"random")]],["grove","Focus","Turnip Knight",2,[g(2),d(1)]],["grove","Focus","Moss Goblin",2,[h(2),dr(1)]],["grove","Focus","Toad Duke",3,[d(2),h(2)]],
-["shade","Focus","Ink Ghoul",1,[st(1)]],["shade","Focus","Coffin Clerk",2,[d(3,"weakest")]],["shade","Focus","Moon Moth",2,[d(2),ds("chosen")]],["shade","Focus","Gloom Accountant",3,[d(4),d(1,"self")]],
-["mirage","Focus","Mirror Hound",1,[d(1),dr(1)]],["mirage","Focus","Velvet Phantom",2,[d(2,"left"),g(1)]],["mirage","Focus","Prism Jester",2,[d(2,"random"),p(1)]],["mirage","Focus","Mask Collector",3,[d(2),sh("chosen")]],
-["astral","Focus","Star Chauffeur",1,[d(1),p(1)]],["astral","Focus","Comet Ratcatcher",2,[d(2),dr(1)]],["astral","Focus","Orbit Librarian",2,[g(1),r()]],["astral","Focus","Nebula Cook",3,[d(3,"random"),r()]],
-["ember","Twist","Scalding",1,[d(1,"all")]],["ember","Twist","Overheated",2,[d([1,2,4],"chosen")]],["ember","Twist","Backfiring",2,[d(4),d(2,"self")]],["ember","Twist","Pepper-Powered",3,[d(2,"all"),p(1)]],
-["grove","Twist","Mossy",1,[h(2)]],["grove","Twist","Rootbound",2,[g(3)]],["grove","Twist","Bramble-Wrapped",2,[d(2,"right"),h(1)]],["grove","Twist","Fermented",3,[h([1,3,4]),d(1,"all")]],
-["shade","Twist","Grave-Spiced",1,[d(2,"weakest")]],["shade","Twist","Siphoning",2,[st([1,2,3])]],["shade","Twist","Painfully Polite",2,[d(3),d(1,"self")]],["shade","Twist","Moon-Cursed",3,[d(3,"chosen"),ds("chosen")]],
-["mirage","Twist","Double-Booked",1,[dr(2)]],["mirage","Twist","Refracted",2,[d(2,"right"),d(1,"left")]],["mirage","Twist","Confounding",2,[d([1,2,3],"random"),g(1)]],["mirage","Twist","Upside-Down",3,[d(2,"all"),sh("chosen")]],
-["astral","Twist","Overclocked",1,[p(2)]],["astral","Twist","Lucky-ish",2,[d([1,2,3]),dr(1)]],["astral","Twist","Stardusted",2,[r(),d(1)]],["astral","Twist","Cosmically Loud",3,[d([1,3,4],"all")]],
-["ember","Burst","Boiler Eruption",3,[d([2,4,6])]],["ember","Burst","Meteor Muffins",2,[d([1,2,3],"all")]],["ember","Burst","Cinder Cyclone",3,[d([2,3,5],"strongest"),d(1,"left")]],["ember","Burst","Blazing Trombone",1,[d([1,3,4],"random")]],
-["grove","Burst","Thistle Stampede",3,[d([2,4,5],"chosen"),h(1)]],["grove","Burst","Mushroom Avalanche",2,[d([1,2,3],"adjacent")]],["grove","Burst","Bog Bath",1,[h([1,3,5]),d(1)]],["grove","Burst","Angry Orchard",3,[d([1,3,4],"all"),g(1)]],
-["shade","Burst","Soul Blender",3,[st([2,3,5])]],["shade","Burst","Casket Cannon",2,[d([2,4,6],"weakest"),d(1,"self")]],["shade","Burst","Midnight Tax",2,[d([1,3,5]),ds("chosen")]],["shade","Burst","Gloomquake",3,[d([2,3,4],"all"),d(2,"self")]],
-["mirage","Burst","Reality Pretzel",3,[d([2,3,5],"random"),dr(1)]],["mirage","Burst","Mirror Mob",2,[d([2,3,4],"adjacent")]],["mirage","Burst","Invisible Piano",1,[d([1,3,5],"strongest")]],["mirage","Burst","Prism Pickpocket",3,[d([1,3,4]),E("steal","chosen",[0,0,1])]],
-["astral","Burst","Asteroid Sandwich",2,[d([2,4,5],"chosen")]],["astral","Burst","Cosmic Vending Machine",3,[d([1,3,4]),r()]],["astral","Burst","Solar Sneeze",1,[d([1,2,4],"all")]],["astral","Burst","Gravity Sundae",3,[d([2,3,5],"strongest"),g(2)]]
+["ember","Focus","Scorchy Shitheel’s",1,[d(2,"random")]],["ember","Focus","Kettle Dick’s",2,[d(3,"chosen")]],["ember","Focus","Ashcrack’s",2,[d(2,"strongest"),g(1)]],["ember","Focus","Furnace Fartlord’s",3,[d(2,"all"),h(1)]],
+["grove","Focus","Mudbutt’s",1,[h(2),d(1,"random")]],["grove","Focus","Turnip Twat’s",2,[g(2),d(1)]],["grove","Focus","Moldy Asscrack’s",2,[h(2),dr(1)]],["grove","Focus","Toadlicker’s",3,[d(2),h(2)]],
+["shade","Focus","Ghoulie Gooch’s",1,[st(1)]],["shade","Focus","Cadaver Crapper’s",2,[d(3,"weakest")]],["shade","Focus","Skullsniffer’s",2,[d(2),ds("chosen")]],["shade","Focus","Lord Tax Bastard’s",3,[d(4),d(1,"self")]],
+["mirage","Focus","Mirror Shitweasel’s",1,[d(1),dr(1)]],["mirage","Focus","Velvet Asshat’s",2,[d(2,"left"),g(1)]],["mirage","Focus","Prism Prick’s",2,[d(2,"random"),p(1)]],["mirage","Focus","Maskface McFuck’s",3,[d(2),sh("chosen")]],
+["astral","Focus","Orbit Dick’s",1,[d(1),p(1)]],["astral","Focus","Comet Wanker’s",2,[d(2),dr(1)]],["astral","Focus","Space Gobshite’s",2,[g(1),r()]],["astral","Focus","Captain Stinkhole’s",3,[d(3,"random"),r()]],
+["ember","Twist","Ass-Searing",1,[d(1,"all")]],["ember","Twist","Ball-Boiling",2,[d([1,2,4],"chosen")]],["ember","Twist","Backblast-Buggered",2,[d(4),d(2,"self")]],["ember","Twist","Chili-Sharted",3,[d(2,"all"),p(1)]],
+["grove","Twist","Bog-Slimed",1,[h(2)]],["grove","Twist","Knob-Tangled",2,[g(3)]],["grove","Twist","Thorn-in-the-Ass",2,[d(2,"right"),h(1)]],["grove","Twist","Rot-Farted",3,[h([1,3,4]),d(1,"all")]],
+["shade","Twist","Corpse-Funked",1,[d(2,"weakest")]],["shade","Twist","Soul-Slurping",2,[st([1,2,3])]],["shade","Twist","Pain-in-the-Ass",2,[d(3),d(1,"self")]],["shade","Twist","Curse-Caked",3,[d(3,"chosen"),ds("chosen")]],
+["mirage","Twist","Double-Dipped in Crap",1,[dr(2)]],["mirage","Twist","Wonky-Ass",2,[d(2,"right"),d(1,"left")]],["mirage","Twist","Brain-Fucked",2,[d([1,2,3],"random"),g(1)]],["mirage","Twist","Arse-Over-Elbows",3,[d(2,"all"),sh("chosen")]],
+["astral","Twist","Overcranked As Hell",1,[p(2)]],["astral","Twist","Lucky-As-Shit",2,[d([1,2,3]),dr(1)]],["astral","Twist","Glitter-Sharted",2,[r(),d(1)]],["astral","Twist","Loud-As-Fuck",3,[d([1,3,4],"all")]],
+["ember","Burst","Rectal Rocket",3,[d([2,4,6])]],["ember","Burst","Fireball Fartstorm",2,[d([1,2,3],"all")]],["ember","Burst","Nut-Roasting Cyclone",3,[d([2,3,5],"strongest"),d(1,"left")]],["ember","Burst","Spicy Ass Horn",1,[d([1,3,4],"random")]],
+["grove","Burst","Thorny Butt Rush",3,[d([2,4,5],"chosen"),h(1)]],["grove","Burst","Mushroom Butt Brawl",2,[d([1,2,3],"adjacent")]],["grove","Burst","Swamp Ass Jacuzzi",1,[h([1,3,5]),d(1)]],["grove","Burst","Fruit-Flung Fiasco",3,[d([1,3,4],"all"),g(1)]],
+["shade","Burst","Soul Sucker Supreme",3,[st([2,3,5])]],["shade","Burst","Coffin Crotch Cannon",2,[d([2,4,6],"weakest"),d(1,"self")]],["shade","Burst","Death Tax of Doom",2,[d([1,3,5]),ds("chosen")]],["shade","Burst","Graveyard Shitquake",3,[d([2,3,4],"all"),d(2,"self")]],
+["mirage","Burst","Brain-Fart Pretzel",3,[d([2,3,5],"random"),dr(1)]],["mirage","Burst","Hall of Assholes",2,[d([2,3,4],"adjacent")]],["mirage","Burst","Invisible Boot to the Nuts",1,[d([1,3,5],"strongest")]],["mirage","Burst","Prickpocket Payday",3,[d([1,3,4]),E("steal","chosen",[0,0,1])]],
+["astral","Burst","Asteroid Ass Sandwich",2,[d([2,4,5],"chosen")]],["astral","Burst","Cosmic Crap Dispenser",3,[d([1,3,4]),r()]],["astral","Burst","Solar Shart",1,[d([1,2,4],"all")]],["astral","Burst","Gravity Groin Crush",3,[d([2,3,5],"strongest"),g(2)]]
 ];
-const CARDS={}; rows.forEach(([school,role,name,weight,effects],i)=>CARDS["s"+i]={id:"s"+i,school,role,name,weight,effects});CARDS.wild={id:"wild",role:"Wild",name:"Mystery Spark",school:null,weight:2,effects:[]};
+const CARDS={}; rows.forEach(([school,role,name,weight,effects],i)=>CARDS["s"+i]={id:"s"+i,school,role,name,weight,effects});CARDS.wild={id:"wild",role:"Wild",name:"Fuck Around and Find Out",school:null,weight:2,effects:[]};
 const relicRows=[
-["Bent Lightning Rod","After an empowered cast, gain 1 guard.","afterEmpoweredGuard",1],
-["Copper Teacup","At the beginning of your cast, heal 1 HP.","startHeal",1],
-["Cactus Helmet","Gain 1 guard at the start of each exchange (maximum 6 guard).","roundGuard",1],
-["Pocket Sun","Ember matches add 1 power when present in your spell.","schoolBoost","ember"],
-["Moss Mittens","Grove matches add 1 power when present in your spell.","schoolBoost","grove"],
-["Moon Bookmark","Shade matches add 1 power when present in your spell.","schoolBoost","shade"],
-["Mirror Marbles","Mirage matches add 1 power when present in your spell.","schoolBoost","mirage"],
-["Starlight Lunchbox","Astral matches add 1 power when present in your spell.","schoolBoost","astral"],
-["Tin Whistle","Reduce your total casting weight by 1.","tempo",1],
-["Endless Pocket","Draw to a hand size 1 higher.","hand",1],
-["Sneaky Sock","Once per battle, replace a natural 1 with a 3.","naturalOne",3],
-["Giant Paperclip","After a weak cast, draw 1 card.","weakDraw",1],
-["Panic Lantern","When at 6 HP or below, gain 1 spell power.","lowBoost",1],
-["Bottled Nap","At the beginning of your cast, gain 1 guard.","startGuard",1],
-["Elastic Wand","If your cast has only one component, gain 2 power.","soloBoost",2],
-["Spare Button","On acquiring this relic, draw 2 cards.","acquireDraw",2],
-["Snow-Globe Shield","On acquiring this relic, gain 3 guard.","acquireGuard",3],
-["Wobbly Trophy","At the beginning of your cast, deal 1 damage to the strongest foe.","startDamage",1],
-["Glowworm Jar","After an empowered cast, heal 1 HP.","afterEmpoweredHeal",1],
-["Magnet Hat","After a cast, draw 1 card if it has all three component roles.","fullDraw",1],
-["Plum Amulet","On acquiring this relic, heal 3 HP.","acquireHeal",3],
-["Odd Compass","If the die shows an odd number, add 1 power.","oddBoost",1],
-["Rusty Silver Spoon","If the die shows an even number, gain 1 guard.","evenGuard",1],
-["Heavy Mitt","If you cast last this exchange, add 1 power.","lastBoost",1],
-["Pocket Firecracker","On acquiring this relic, deal 2 damage to a random foe.","acquireDamage",2]
+["Rod of Questionable Insertion","After an empowered cast, gain 1 guard.","afterEmpoweredGuard",1],
+["Piss-Warm Teacup","At the beginning of your cast, heal 1 HP.","startHeal",1],
+["Prickproof Helmet","Gain 1 guard at the start of each exchange (maximum 6 guard).","roundGuard",1],
+["Pocket Sunburn","Ember matches add 1 power when present in your spell.","schoolBoost","ember"],
+["Moldy Mittens of Stink","Grove matches add 1 power when present in your spell.","schoolBoost","grove"],
+["Mooning Bookmark","Shade matches add 1 power when present in your spell.","schoolBoost","shade"],
+["Mirror Marbles of Bullshit","Mirage matches add 1 power when present in your spell.","schoolBoost","mirage"],
+["Fart-Filled Space Lunchbox","Astral matches add 1 power when present in your spell.","schoolBoost","astral"],
+["Ass-Whistle of Haste","Reduce your total casting weight by 1.","tempo",1],
+["Bottomless Trouser Pocket","Draw to a hand size 1 higher.","hand",1],
+["Lucky Crusty Sock","Once per battle, replace a natural 1 with a 3.","naturalOne",3],
+["Giant-Ass Paperclip","After a weak cast, draw 1 card.","weakDraw",1],
+["Oh Shit! Lantern","When at 6 HP or below, gain 1 spell power.","lowBoost",1],
+["Bottled Hangover","At the beginning of your cast, gain 1 guard.","startGuard",1],
+["Questionably Bendable Wand","If your cast has only one component, gain 2 power.","soloBoost",2],
+["Busted Fly Button","On acquiring this relic, draw 2 cards.","acquireDraw",2],
+["Snow Globe of Not Giving a Shit","On acquiring this relic, gain 3 guard.","acquireGuard",3],
+["Trophy of Petty Spite","At the beginning of your cast, deal 1 damage to the strongest foe.","startDamage",1],
+["Glowworm Jar of Butt Relief","After an empowered cast, heal 1 HP.","afterEmpoweredHeal",1],
+["Hat of Sticky Fingers","After a cast, draw 1 card if it has all three component roles.","fullDraw",1],
+["Amulet of Unclenched Cheeks","On acquiring this relic, heal 3 HP.","acquireHeal",3],
+["Oddball Compass","If the die shows an odd number, add 1 power.","oddBoost",1],
+["Spoon of Sorry-Ass Protection","If the die shows an even number, gain 1 guard.","evenGuard",1],
+["Heavy Mitt of Late Bastards","If you cast last this exchange, add 1 power.","lastBoost",1],
+["Pocket Ass-Blaster","On acquiring this relic, deal 2 damage to a random foe.","acquireDamage",2]
 ];
 const RELICS={}; relicRows.forEach(([name,desc,kind,val],i)=>RELICS["r"+i]={id:"r"+i,name,desc,kind,val});
 const ECHOES={
- lantern:{name:"Lantern in the Fog",desc:"Begin the next battle with 2 additional HP.",kind:"health",value:2,count:5},
- snack:{name:"Graveyard Snack",desc:"Begin the next battle with 1 additional HP.",kind:"health",value:1,count:4},
- pocket:{name:"Pocket of Second Chances",desc:"Draw 1 extra card at the start of the next battle.",kind:"draw",value:1,count:4},
- ward:{name:"Spectral Umbrella",desc:"Begin the next battle with 3 guard.",kind:"guard",value:3,count:3},
- spark:{name:"Leftover Spark",desc:"Gain +2 power on your first cast next battle.",kind:"boost",value:2,count:3},
- relic:{name:"Lost and Found",desc:"Start the next battle with a random relic.",kind:"relic",value:1,count:3},
- jab:{name:"Boo!",desc:"Immediately deal 1 damage to a random living wizard while the battle is still contested.",kind:"jab",value:1,count:2},
- blank:{name:"Empty Epitaph",desc:"No bonus.",kind:"none",value:0,count:1}
+ lantern:{name:"Get Your Ass Up Lantern",desc:"Begin the next battle with 2 additional HP.",kind:"health",value:2,count:5},
+ snack:{name:"Graveyard Gas-Station Burrito",desc:"Begin the next battle with 1 additional HP.",kind:"health",value:1,count:4},
+ pocket:{name:"Dead Guy’s Secret Pocket",desc:"Draw 1 extra card at the start of the next battle.",kind:"draw",value:1,count:4},
+ ward:{name:"Corpse-Proof Crap Shield",desc:"Begin the next battle with 3 guard.",kind:"guard",value:3,count:3},
+ spark:{name:"Postmortem Brain Fart",desc:"Gain +2 power on your first cast next battle.",kind:"boost",value:2,count:3},
+ relic:{name:"Shit I Found in Hell",desc:"Start the next battle with a random relic.",kind:"relic",value:1,count:3},
+ jab:{name:"One Last Middle Finger",desc:"Immediately deal 1 damage to a random living wizard while the battle is still contested.",kind:"jab",value:1,count:2},
+ blank:{name:"Dead as Fuck",desc:"No bonus.",kind:"none",value:0,count:1}
 };
 function random(s){let x=s.rng>>>0;x^=x<<13;x^=x>>>17;x^=x<<5;s.rng=x>>>0||1;return s.rng/4294967296}
 function rand(s,n){return Math.floor(random(s)*n)}
@@ -371,7 +371,7 @@ function nextCaster(s){if(s.phase!=="resolve")return null;while(s.cursor<s.queue
 function cast(s){
   if(s.phase!=="resolve")return;let p=nextCaster(s);if(!p){beginRound(s);return}
   let sp=p.spell;sp.resolved=true;s.cursor++;let real=[];
-  for(let c of sp.cards){if(c.id==="wild"){let id=revealWild(s,c.role);s.discard.push("wild");if(id){real.push(CARDS[id]);log(s,p.name+"'s mystery spark becomes "+CARDS[id].name+".")}}else real.push(CARDS[c.id])}
+  for(let c of sp.cards){if(c.id==="wild"){let id=revealWild(s,c.role);s.discard.push("wild");if(id){real.push(CARDS[id]);log(s,p.name+" reveals "+CARDS.wild.name+" as "+CARDS[id].name+".")}}else real.push(CARDS[c.id])}
   let before=p.stats.damage,die=1+rand(s,6),finalDie=die,notices=[];p.stats.rolls[die-1]++;
   for(let x of p.relics){let r=RELICS[x.id];if(r.kind==="naturalOne"&&die===1&&!x.used){x.used=true;finalDie=r.val;notices.push(r.name+": replaced natural 1 with "+r.val+" (spent for this battle).")}}
   let synergy=resonance(real),banked=p.boost,boost=banked;p.boost=0;
@@ -409,7 +409,127 @@ function checkWinner(s,last=null){
   return true;
 }
 function describe(c){if(c.role==="Wild")return "Assign any empty component slot; it becomes a random matching component at casting.";const names={chosen:"chosen foe",random:"random foe",strongest:"healthiest foe",weakest:"lowest-HP foe",left:"left foe",right:"right foe",adjacent:"adjacent foes",all:"all foes",self:"yourself"};return c.effects.map(e=>{let n=Array.isArray(e.amount)?e.amount.join("/"):e.amount,t=names[e.target];switch(e.kind){case"damage":return n+" damage to "+t;case"heal":return "Heal "+n+" HP";case"guard":return "Gain "+n+" guard";case"boost":return "+"+n+" spell power";case"relic":return "Gain a relic";case"draw":return "Draw "+n;case"drain":return "Drain "+n+" HP from "+t;case"discard":return t+" loses a random card";case"shatter":return "Destroy a random relic of "+t;case"steal":return "Empowered: steal a random relic of "+t}}).join(" · ")}
-const Engine={VERSION,BASE_HAND,MAX_GUARD,refillTarget,castingWeight,ROLES,SCHOOLS,WIZARDS,PERSONALITIES,CARDS,RELICS,ECHOES,newGame,valid,comboOptions,aiChoose,lockRound,cast,nextCaster,startBattle,beginRound,describe,powerBand,resonance,alive,foes,chooseTarget,grantRelic,acquireRelic,echo,damage,heal,guard,effect,checkWinner,finishBattleCards};
+// Cosmetic-only v0.4.0 upgrade: keep every stable ID and translate historical labels.
+const LEGACY_LABELS = {
+  "Bramble the Unruly": "Prickbeard the Asshole",
+  "Tess the Hex Mechanic": "Tess the Crapmancer",
+  "Baron Blot": "Blot the Snot Lord",
+  "Mungo Mudcap": "Mungo the Fungal Fuckup",
+  "Nova Nightjar": "Nova the Night Sharter",
+  "Snaggle Spark": "Snaggle the Dickhead",
+  "Professor Puddle": "Puck the Pond Pisser",
+  "Dame Crumble": "Crumb the Crusty Bastard",
+  "Cinder Rat": "Scorchy Shitheel’s",
+  "Kettle Fiend": "Kettle Dick’s",
+  "Soot Baron": "Ashcrack’s",
+  "Furnace Imp": "Furnace Fartlord’s",
+  "Mud Oracle": "Mudbutt’s",
+  "Turnip Knight": "Turnip Twat’s",
+  "Moss Goblin": "Moldy Asscrack’s",
+  "Toad Duke": "Toadlicker’s",
+  "Ink Ghoul": "Ghoulie Gooch’s",
+  "Coffin Clerk": "Cadaver Crapper’s",
+  "Moon Moth": "Skullsniffer’s",
+  "Gloom Accountant": "Lord Tax Bastard’s",
+  "Mirror Hound": "Mirror Shitweasel’s",
+  "Velvet Phantom": "Velvet Asshat’s",
+  "Prism Jester": "Prism Prick’s",
+  "Mask Collector": "Maskface McFuck’s",
+  "Star Chauffeur": "Orbit Dick’s",
+  "Comet Ratcatcher": "Comet Wanker’s",
+  "Orbit Librarian": "Space Gobshite’s",
+  "Nebula Cook": "Captain Stinkhole’s",
+  "Scalding": "Ass-Searing",
+  "Overheated": "Ball-Boiling",
+  "Backfiring": "Backblast-Buggered",
+  "Pepper-Powered": "Chili-Sharted",
+  "Mossy": "Bog-Slimed",
+  "Rootbound": "Knob-Tangled",
+  "Bramble-Wrapped": "Thorn-in-the-Ass",
+  "Fermented": "Rot-Farted",
+  "Grave-Spiced": "Corpse-Funked",
+  "Siphoning": "Soul-Slurping",
+  "Painfully Polite": "Pain-in-the-Ass",
+  "Moon-Cursed": "Curse-Caked",
+  "Double-Booked": "Double-Dipped in Crap",
+  "Refracted": "Wonky-Ass",
+  "Confounding": "Brain-Fucked",
+  "Upside-Down": "Arse-Over-Elbows",
+  "Overclocked": "Overcranked As Hell",
+  "Lucky-ish": "Lucky-As-Shit",
+  "Stardusted": "Glitter-Sharted",
+  "Cosmically Loud": "Loud-As-Fuck",
+  "Boiler Eruption": "Rectal Rocket",
+  "Meteor Muffins": "Fireball Fartstorm",
+  "Cinder Cyclone": "Nut-Roasting Cyclone",
+  "Blazing Trombone": "Spicy Ass Horn",
+  "Thistle Stampede": "Thorny Butt Rush",
+  "Mushroom Avalanche": "Mushroom Butt Brawl",
+  "Bog Bath": "Swamp Ass Jacuzzi",
+  "Angry Orchard": "Fruit-Flung Fiasco",
+  "Soul Blender": "Soul Sucker Supreme",
+  "Casket Cannon": "Coffin Crotch Cannon",
+  "Midnight Tax": "Death Tax of Doom",
+  "Gloomquake": "Graveyard Shitquake",
+  "Reality Pretzel": "Brain-Fart Pretzel",
+  "Mirror Mob": "Hall of Assholes",
+  "Invisible Piano": "Invisible Boot to the Nuts",
+  "Prism Pickpocket": "Prickpocket Payday",
+  "Asteroid Sandwich": "Asteroid Ass Sandwich",
+  "Cosmic Vending Machine": "Cosmic Crap Dispenser",
+  "Solar Sneeze": "Solar Shart",
+  "Gravity Sundae": "Gravity Groin Crush",
+  "Mystery Spark": "Fuck Around and Find Out",
+  "Bent Lightning Rod": "Rod of Questionable Insertion",
+  "Copper Teacup": "Piss-Warm Teacup",
+  "Cactus Helmet": "Prickproof Helmet",
+  "Pocket Sun": "Pocket Sunburn",
+  "Moss Mittens": "Moldy Mittens of Stink",
+  "Moon Bookmark": "Mooning Bookmark",
+  "Mirror Marbles": "Mirror Marbles of Bullshit",
+  "Starlight Lunchbox": "Fart-Filled Space Lunchbox",
+  "Tin Whistle": "Ass-Whistle of Haste",
+  "Endless Pocket": "Bottomless Trouser Pocket",
+  "Sneaky Sock": "Lucky Crusty Sock",
+  "Giant Paperclip": "Giant-Ass Paperclip",
+  "Panic Lantern": "Oh Shit! Lantern",
+  "Bottled Nap": "Bottled Hangover",
+  "Elastic Wand": "Questionably Bendable Wand",
+  "Spare Button": "Busted Fly Button",
+  "Snow-Globe Shield": "Snow Globe of Not Giving a Shit",
+  "Wobbly Trophy": "Trophy of Petty Spite",
+  "Glowworm Jar": "Glowworm Jar of Butt Relief",
+  "Magnet Hat": "Hat of Sticky Fingers",
+  "Plum Amulet": "Amulet of Unclenched Cheeks",
+  "Odd Compass": "Oddball Compass",
+  "Rusty Silver Spoon": "Spoon of Sorry-Ass Protection",
+  "Heavy Mitt": "Heavy Mitt of Late Bastards",
+  "Pocket Firecracker": "Pocket Ass-Blaster",
+  "Lantern in the Fog": "Get Your Ass Up Lantern",
+  "Graveyard Snack": "Graveyard Gas-Station Burrito",
+  "Pocket of Second Chances": "Dead Guy’s Secret Pocket",
+  "Spectral Umbrella": "Corpse-Proof Crap Shield",
+  "Leftover Spark": "Postmortem Brain Fart",
+  "Lost and Found": "Shit I Found in Hell",
+  "Boo!": "One Last Middle Finger",
+  "Empty Epitaph": "Dead as Fuck",
+  "mystery spark": "wild card"
+};
+function renameLegacyGame(s){
+  let names=Object.keys(LEGACY_LABELS).sort((a,b)=>b.length-a.length);
+  let pattern=new RegExp(names.map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"g");
+  const label=text=>typeof text==="string"?text.replace(pattern,old=>LEGACY_LABELS[old]):text;
+  for(let p of s.players||[]){
+    const wizard=WIZARDS.find(w=>w[0]===p.wizard);
+    p.name=wizard?wizard[1]:label(p.name);
+  }
+  if(Array.isArray(s.log))s.log=s.log.map(label);
+  const events=new Set([...(s.itemEvents||[]),...(s.lastCast?.items||[])]);
+  for(let e of events)if(e&&typeof e.text==="string")e.text=label(e.text);
+  if(s.lastCast)s.lastCast.name=s.players[s.lastCast.caster]?.name||label(s.lastCast.name);
+}
+
+const Engine={VERSION,renameLegacyGame,BASE_HAND,MAX_GUARD,refillTarget,castingWeight,ROLES,SCHOOLS,WIZARDS,PERSONALITIES,CARDS,RELICS,ECHOES,newGame,valid,comboOptions,aiChoose,lockRound,cast,nextCaster,startBattle,beginRound,describe,powerBand,resonance,alive,foes,chooseTarget,grantRelic,acquireRelic,echo,damage,heal,guard,effect,checkWinner,finishBattleCards};
 if(typeof module!=="undefined") module.exports=Engine;
 
 /* UI */
@@ -423,10 +543,10 @@ let cfg={count:4,wins:2,wizard:WIZARDS[0][0],difficulty:"Normal",speed:"Slow",di
 const HAND_SORTS=[["type","Type"],["element","Element"],["draw","Draw order"]];
 if(!HAND_SORTS.some(([id])=>id===cfg.handSort))cfg.handSort="type";
 const SPEEDS=["Step-by-step","Slow","Normal","Fast","Instant"], PLAY_DELAYS={Slow:[2600,4200],Normal:[1500,2400],Fast:[550,1000],Instant:[20,20]};
-let saved=read(SAVE,null),s=[VERSION,"0.3.2","0.3.1","0.3.0","0.2.1","0.2.0","0.1.0"].includes(saved?.state?.version)?saved.state:null,selected=s?saved?.selected||[]:[],chosen=s?saved?.chosen??null:null,screen="menu",timer=null,modalOpen=false,playbackStage=saved?.playbackStage==="result"?"result":"announce";
+let saved=read(SAVE,null),s=[VERSION,"0.3.3","0.3.2","0.3.1","0.3.0","0.2.1","0.2.0","0.1.0"].includes(saved?.state?.version)?saved.state:null,selected=s?saved?.selected||[]:[],chosen=s?saved?.chosen??null:null,screen="menu",timer=null,modalOpen=false,playbackStage=saved?.playbackStage==="result"?"result":"announce";
 if(!read(PREFS,{}).pacingV2){cfg.speed="Slow";cfg.pacingV2=true;if(s)s.settings.speed="Slow";}
 if(s?.version==="0.1.0")playbackStage=s.lastCast&&s.phase==="resolve"?"result":"announce";
-if(s&&s.version!==VERSION){s.version=VERSION;s.itemEvents??=[];if(s.phase==="battleover"||s.phase==="matchover")finishBattleCards(s)}
+if(s&&s.version!==VERSION){renameLegacyGame(s);s.version=VERSION;s.itemEvents??=[];if(s.phase==="battleover"||s.phase==="matchover")finishBattleCards(s)}
 let stats=read(STATS,{matches:0,wins:0,battles:0,battleWins:0,damage:0,received:0,healed:0,kills:0,casts:0,maxDamage:0,streak:0,bestStreak:0,rolls:[0,0,0,0,0,0],school:{},cards:{},difficulty:{},counts:{}});
 function save(){if(s)write(SAVE,{state:s,selected,chosen,playbackStage});write(PREFS,cfg)}
 function record(){if(!s||s.phase!=="matchover"||s.recorded)return;let p=s.players[0],t=p.stats,w=s.winner===0;stats.matches++;stats.wins+=Number(w);stats.battles+=s.history.length;stats.battleWins+=p.wins;for(let k of ["damage","received","healed","kills","casts"])stats[k]+=t[k];stats.maxDamage=Math.max(stats.maxDamage,t.maxDamage);stats.streak=w?stats.streak+1:0;stats.bestStreak=Math.max(stats.bestStreak,stats.streak);stats.rolls=stats.rolls.map((v,i)=>v+t.rolls[i]);for(let k of ["school","cards"])for(let [id,v] of Object.entries(t[k]))stats[k][id]=(stats[k][id]||0)+v;for(let [group,key] of [["difficulty",s.settings.difficulty],["counts",s.settings.count]]){let o=stats[group][key]??={played:0,wins:0};o.played++;o.wins+=Number(w)}s.recorded=true;write(STATS,stats);save()}
@@ -435,7 +555,7 @@ function btn(a,t,classes="",extra=""){return '<button type="button" data-action=
 function selectHTML(name,vals,current){return '<select data-field="'+name+'" aria-label="'+name+'">'+vals.map(v=>'<option '+(String(v)===String(current)?'selected':'')+' value="'+esc(v)+'">'+esc(v)+'</option>').join("")+'</select>'}
 function header(){return '<header class="top"><div class="brand">✦ HEX HAVOC</div><div class="topright"><span class="version">V'+VERSION+' · TEST</span>'+(screen!=="menu"?btn("menu","Menu","small ghost"):"")+'</div></header>'}
 function footer(){return '<div class="footer">Original wizard arena · Local browser storage'+(!storageOk?' · <span class="warn">Storage unavailable: progress may not persist.</span>':'')+'</div>'}
-function menu(){return '<section class="menu"><div class="hero"><div class="spark">✦ ⚡ ✦</div><h1>HEX<br>HAVOC</h1><p>A battle of catastrophically bad magic.</p></div><div class="stack">'+btn("setup","New match","primary")+(s?btn("resume",s.phase==="matchover"?"View last result":"Continue saved match"):'')+btn("stats","Lifetime statistics")+btn("rules","How to play")+btn("settings","Settings")+'</div></section>'+footer()}
+function menu(){return '<section class="menu"><div class="hero"><div class="spark">✦ ⚡ ✦</div><h1>HEX<br>HAVOC</h1><p>A shitstorm of catastrophically bad magic.</p></div><div class="stack">'+btn("setup","New match","primary")+(s?btn("resume",s.phase==="matchover"?"View last result":"Continue saved match"):'')+btn("stats","Lifetime statistics")+btn("rules","How to play")+btn("settings","Settings")+'</div></section>'+footer()}
 function setup(){return '<section class="menu" style="margin-top:14px"><h1 class="title">New match</h1><div class="panel"><h2>Choose your wizard</h2><div class="wizard-grid">'+WIZARDS.map(w=>'<button class="wizard '+(cfg.wizard===w[0]?"selected":"")+'" data-action="wizard" data-id="'+w[0]+'"><span class="portrait">'+w[2]+'</span>'+esc(w[1])+'</button>').join("")+'</div><p class="tiny">Appearance only. All wizards have identical abilities.</p></div><div class="panel"><div class="cols"><div><label>Total wizards</label>'+selectHTML("count",[2,3,4,5,6],cfg.count)+'</div><div><label>Victories to win</label><input type="number" inputmode="numeric" min="1" step="1" data-field="wins" aria-label="Victories to win" value="'+esc(cfg.wins)+'"></div></div><div class="field"><label>AI difficulty</label>'+selectHTML("difficulty",["Easy","Normal","Hard"],cfg.difficulty)+'</div><div class="field"><label>AI personalities</label>'+selectHTML("aiMode",["Random","Manual"],cfg.aiMode)+'</div>'+(cfg.aiMode==="Manual"?Array.from({length:Number(cfg.count)-1},(_,i)=>'<div class="field"><label>Opponent '+(i+1)+'</label>'+selectHTML("personality-"+i,PERSONALITIES,cfg.personalities[i]||"Tactician")+'</div>').join(""):"")+'</div><div class="panel"><h2>Playback</h2><div class="cols"><div><label>Combat speed</label>'+selectHTML("speed",SPEEDS,cfg.speed)+'</div><div><label>Dice</label>'+selectHTML("dice",["Auto","Manual"],cfg.dice)+'</div></div></div><div class="stack">'+btn("start","Enter the arena","primary")+btn("help","How to play","ghost")+'</div></section>'+footer()}
 function gamePrefs(){return '<section class="menu"><h1 class="title">Settings</h1><div class="panel"><div class="field"><label>Combat speed</label>'+selectHTML("speed",SPEEDS,cfg.speed)+'</div><div class="field"><label>Dice</label>'+selectHTML("dice",["Auto","Manual"],cfg.dice)+'</div><p class="muted">Changes also apply to an active match. Progress saves on this browser after each action.</p></div><div class="stack">'+btn("menu","Done","primary")+'</div></section>'+footer()}
 // Preview uses no RNG; random targets are marked as possible, not guaranteed.
@@ -447,7 +567,7 @@ function previewEffects(p,cards,target){
   let rows=[],arrows=[];
   for(let c of cards){
     let effects=[];
-    if(c.role==="Wild")effects.push({kind:"unknown",text:"Mystery Spark: target unknown until revealed"});
+    if(c.role==="Wild")effects.push({kind:"unknown",text:"Fuck Around and Find Out: target unknown until revealed"});
     for(let e of c.effects){
       let n=Array.isArray(e.amount)?e.amount.join("/"):e.amount, qs=previewTargets(p,e.target,target), names=qs.map(q=>q.id===p.id?(p.id===0?"you":p.name):q.name).join(", ");
       let conditional=e.target==="random"&&qs.length>1, who=conditional?"one of: "+names:names||"no living target";
@@ -511,7 +631,7 @@ function handGroups(p,sort=cfg.handSort){
     let group=entries.filter(({card:c})=>sort==="element"?(c.school||"wild")===key:c.role===key);
     group.sort((a,b)=>(sort==="element"?roles.indexOf(a.card.role)-roles.indexOf(b.card.role):schoolOrder.indexOf(a.card.school)-schoolOrder.indexOf(b.card.school))||a.card.name.localeCompare(b.card.name)||a.index-b.index);
     let school=sort==="element"?SCHOOLS[key]:null;
-    return {key,label:sort==="element"?(school?school.icon+" "+school.name:"✧ Mystery Sparks"):key, color:school?.color,entries:group}
+    return {key,label:sort==="element"?(school?school.icon+" "+school.name:"✧ Wild cards"):key, color:school?.color,entries:group}
   }).filter(g=>g.entries.length);
 }
 function handCards(p){
@@ -629,11 +749,11 @@ function eventCard(e){let type=e.kind==="Relic"?"relic":e.kind==="Comeback"?"ech
 function guideSection(topic){
   switch(topic){
     case "start":return `<section class="guide-body"><div class="guide-feature"><h2>Be the last wizard standing</h2><p>Play solo against 1–5 AI opponents. Start each battle with <strong>20 base HP</strong> plus any comeback bonus, choose spells, survive the other wizards, and earn a victory. The first to your chosen victory total wins the match.</p><div class="guide-facts"><div><strong>2–6</strong><span>Wizards</span></div><div><strong>8</strong><span>Starting cards</span></div><div><strong>2</strong><span>Default victories</span></div></div></div><h3>How an exchange works</h3><ol class="guide-steps"><li><strong>Refill.</strong> Living wizards refill to 8 cards (plus any relic refill bonus); extra cards are kept. Eliminated wizards draw a comeback card.</li><li><strong>Build.</strong> Tap one to three cards, one for each different component role. Choose a target for effects that let you pick a foe.</li><li><strong>Commit.</strong> Tap Lock spell &amp; cast. Opponents commit their own spells. Lighter spells are faster.</li><li><strong>Resolve.</strong> Each wizard reveals a spell, rolls a die, and resolves its effects. Treasures trigger automatically. Knocked-out wizards cannot cast.</li><li><strong>Repeat.</strong> A new exchange begins if at least two wizards survive. The last survivor wins the battle.</li></ol><div class="guide-callout"><strong>Exchange vs. battle vs. match</strong><p>An exchange is one casting cycle. A battle lasts until one wizard survives (or no one survives, a draw). A match is a series of battles. Treasures carry across exchanges, but not into the next battle; comeback bonuses do.</p></div><h3>Health and guard</h3><p>Health can rise to 25. Each guard point absorbs one damage before HP and guard can stack to 6. Guard remains until spent or the battle resets. Healing never revives an eliminated wizard during the battle.</p></section>`;
-    case "faq":return `<section class="guide-body"><h2>Quick answers</h2><div class="guide-defs"><div><b>How many cards can I hold?</b><span>8 is your base refill target, not a hard cap. Endless Pocket raises the refill target to 9. Draw effects and comeback cards may give extra cards, and you keep them until played or discarded. Refilling only adds cards when your hand is below its target.</span></div><div><b>How many relics can I have?</b><span>No individual limit. All wizards share 25 unique relics. Keep equipped relics through exchanges until stolen, destroyed, eliminated, or the battle ends.</span></div><div><b>How do I know when I cast?</b><span>Add your selected card weights, subtract relic reductions (minimum 1). Lowest weight first, highest last; ties are ordered randomly. You cannot know your exact place before opponents lock their hidden spells. The numbered queue reveals your position and each wizard's status after lock.</span></div><div><b>Does guard block an entire attack?</b><span>No. One guard point blocks one damage, regardless of how many attacks hit. Example: with 3 guard, a 2-damage hit uses 2 guard; a later 4-damage hit uses your last guard and costs 3 HP. Unused guard persists across exchanges. Max 6 guard.</span></div></div></section>`;
-    case "spells":return `<section class="guide-body"><h2>Build your spell</h2><p>Choose any combination of one, two, or three <strong>different roles</strong>. You do not need a complete three-card spell.</p><div class="guide-components"><div><b>Focus</b><span>First effect</span></div><div><b>Twist</b><span>Second effect</span></div><div><b>Burst</b><span>Final effect</span></div></div><p>Focus opens toward the right, Twist connects on both sides, and Burst closes the spell on the right. Use Type to group your hand by component role, Element to group matching schools, or Draw order to keep the original order. Sorting never changes your chosen cards. Tapping another card with the same role replaces that slot. A Mystery Spark can occupy an empty or chosen role; when cast, it reveals a random component of that role. Its school and effect are unknown until reveal. Used and skipped cards are discarded.</p><h3>Casting order</h3><p>Add card weights (⏱) and subtract any relic weight reductions, to a minimum of 1. Lowest total acts first; ties are randomly ordered. Your total updates as you select cards; after locking, the numbered casting order shows your exact position, weights, and whose turn it is. A lighter spell can act before a heavier, more powerful spell. A wizard eliminated before its turn loses its committed spell.</p><h3>Calculate spell power</h3><div class="guide-equation"><span>Die (1–6)</span><b>+</b><span>Resonance (0–2)</span><b>+</b><span>Extra bonuses (0–4)</span></div><p>Roll one six-sided die for the whole spell. Two matching schools add 1 resonance; three matching schools add 2. Spell and relic bonuses and banked comeback power add up to a maximum of +4, separately from resonance. Die-replacement relics modify the die first.</p><div class="guide-tiers"><div class="weak-tier"><b>1–2</b><span>Weak</span></div><div class="standard-tier"><b>3–5</b><span>Standard</span></div><div class="empowered-tier"><b>6+</b><span>Empowered</span></div></div><div class="guide-callout"><strong>Example: Boiler Eruption</strong><p>It deals 2/4/6 damage. If your die is 3, your spell has +1 resonance and +2 bonus power, your total is 6, so the empowered amount is 6 damage. A fixed amount, such as 3 damage, is not multiplied by the roll.</p></div><h3>Magic schools</h3><div class="schoollegend">${Object.values(SCHOOLS).map(x=>'<span class="badge" style="color:'+x.color+'">'+x.icon+' '+x.name+'</span>').join("")}</div><p>Resolve selected cards in Focus → Twist → Burst order, skipping missing roles. Each card's text determines its effect. Drain heals for actual HP damage dealt; blocked damage does not heal you. The three slashed amounts correspond to weak, standard, and empowered power.</p></section>`;
+    case "faq":return `<section class="guide-body"><h2>Quick answers</h2><div class="guide-defs"><div><b>How many cards can I hold?</b><span>8 is your base refill target, not a hard cap. Bottomless Trouser Pocket raises the refill target to 9. Draw effects and comeback cards may give extra cards, and you keep them until played or discarded. Refilling only adds cards when your hand is below its target.</span></div><div><b>How many relics can I have?</b><span>No individual limit. All wizards share 25 unique relics. Keep equipped relics through exchanges until stolen, destroyed, eliminated, or the battle ends.</span></div><div><b>How do I know when I cast?</b><span>Add your selected card weights, subtract relic reductions (minimum 1). Lowest weight first, highest last; ties are ordered randomly. You cannot know your exact place before opponents lock their hidden spells. The numbered queue reveals your position and each wizard's status after lock.</span></div><div><b>Does guard block an entire attack?</b><span>No. One guard point blocks one damage, regardless of how many attacks hit. Example: with 3 guard, a 2-damage hit uses 2 guard; a later 4-damage hit uses your last guard and costs 3 HP. Unused guard persists across exchanges. Max 6 guard.</span></div></div></section>`;
+    case "spells":return `<section class="guide-body"><h2>Build your spell</h2><p>Choose any combination of one, two, or three <strong>different roles</strong>. You do not need a complete three-card spell.</p><div class="guide-components"><div><b>Focus</b><span>First effect</span></div><div><b>Twist</b><span>Second effect</span></div><div><b>Burst</b><span>Final effect</span></div></div><p>Focus opens toward the right, Twist connects on both sides, and Burst closes the spell on the right. Use Type to group your hand by component role, Element to group matching schools, or Draw order to keep the original order. Sorting never changes your chosen cards. Tapping another card with the same role replaces that slot. A Fuck Around and Find Out can occupy an empty or chosen role; when cast, it reveals a random component of that role. Its school and effect are unknown until reveal. Used and skipped cards are discarded.</p><h3>Casting order</h3><p>Add card weights (⏱) and subtract any relic weight reductions, to a minimum of 1. Lowest total acts first; ties are randomly ordered. Your total updates as you select cards; after locking, the numbered casting order shows your exact position, weights, and whose turn it is. A lighter spell can act before a heavier, more powerful spell. A wizard eliminated before its turn loses its committed spell.</p><h3>Calculate spell power</h3><div class="guide-equation"><span>Die (1–6)</span><b>+</b><span>Resonance (0–2)</span><b>+</b><span>Extra bonuses (0–4)</span></div><p>Roll one six-sided die for the whole spell. Two matching schools add 1 resonance; three matching schools add 2. Spell and relic bonuses and banked comeback power add up to a maximum of +4, separately from resonance. Die-replacement relics modify the die first.</p><div class="guide-tiers"><div class="weak-tier"><b>1–2</b><span>Weak</span></div><div class="standard-tier"><b>3–5</b><span>Standard</span></div><div class="empowered-tier"><b>6+</b><span>Empowered</span></div></div><div class="guide-callout"><strong>Example: Rectal Rocket</strong><p>It deals 2/4/6 damage. If your die is 3, your spell has +1 resonance and +2 bonus power, your total is 6, so the empowered amount is 6 damage. A fixed amount, such as 3 damage, is not multiplied by the roll.</p></div><h3>Magic schools</h3><div class="schoollegend">${Object.values(SCHOOLS).map(x=>'<span class="badge" style="color:'+x.color+'">'+x.icon+' '+x.name+'</span>').join("")}</div><p>Resolve selected cards in Focus → Twist → Burst order, skipping missing roles. Each card's text determines its effect. Drain heals for actual HP damage dealt; blocked damage does not heal you. The three slashed amounts correspond to weak, standard, and empowered power.</p></section>`;
     case "targets":return `<section class="guide-body"><h2>Read the arena</h2><p>The wizard at the bottom is you. Tap a living foe's name to select them for chosen-target effects. Your actual targets depend on the card.</p><div class="guide-target-demo" aria-label="Your wizard at bottom, opponent on left and right; nearest living opponents are neighbors"><div class="guide-target-top">Opponent</div><div class="guide-target-sides"><span>← Left foe</span><span>Right foe →</span></div><div class="guide-target-you">YOU</div></div><div class="guide-defs"><div><b>Chosen foe</b><span>Your selected living opponent. If that foe is eliminated before your spell resolves, the lowest-HP living foe becomes the fallback.</span></div><div><b>Left / right</b><span>Nearest living opponent on that side of the circular seating order, skipping knocked-out seats.</span></div><div><b>Adjacent</b><span>Both neighbors; a single remaining neighbor is affected once.</span></div><div><b>Strongest / weakest</b><span>Highest / lowest current HP. Ties use the first eligible wizard in seating order.</span></div><div><b>Random / all / self</b><span>One randomly selected living foe, every living foe, or your own wizard.</span></div></div><h3>What the colored arrows mean</h3><div class="guide-defs"><div><b class="damage">→ Red · damage</b><span>Intended target of an attack.</span></div><div><b class="heal">+ Green · healing</b><span>HP restored to the caster.</span></div><div><b class="guard">◇ Blue · guard</b><span>Protection gained.</span></div><div><b class="possible">⇢ Yellow dashed · possible target</b><span>One of these foes is randomly selected at resolution.</span></div><div><b class="other">Purple · other effect</b><span>Card loss, relic destruction, or similar effects.</span></div></div><p class="muted">The forecast is not a guaranteed result. HP, item ownership and living targets may change before your spell resolves.</p></section>`;
     case "treasures":return '<section class="guide-body"><h2>Treasures (relics)</h2><p>These are two names for the same item deck. Spell effects may grant a random treasure. It equips automatically instead of going into your spell hand. There are 25 unique relics shared by all players, with no separate per-player cap. A relic works until stolen, destroyed, your wizard is eliminated, or the battle ends.</p><div class="guide-callout gold-callout"><strong>When do they activate?</strong><p>Read the timing label on each card. Acquisition effects happen once when the item is obtained (including stealing it); other effects repeat whenever their conditions are met. Once-per-battle effects remain spent even if the relic changes owners. A newly acquired relic can affect later events in that spell, but not an already-completed roll.</p></div><p>Tap a wizard’s treasure count to view equipped cards. Your own cards are displayed in the Your items panel. Check item activity after a cast to see what actually triggered.</p><h3>Treasure card reference · '+Object.keys(RELICS).length+'</h3><div class="item-inventory-list">'+Object.keys(RELICS).map(id=>itemCard("relic",id,{reference:true})).join("")+'</div></section>';
-    case "comeback":return '<section class="guide-body"><h2>Dead wizard cards</h2><p>Also called comeback cards: on elimination, your hand, committed spell and relics are discarded, and you immediately receive one comeback card. Draw one more at the start of every subsequent exchange while eliminated. You cannot cast until the next battle.</p><div class="guide-cycle"><div>☠ Eliminated</div><b>↓</b><div>Draw a card immediately</div><b>↓</b><div>Draw again each later exchange</div><b>↓</b><div>Next battle: apply stored bonuses once</div></div><p>Immediate effects resolve on draw and go to the discard pile. Delayed bonuses stack, apply when the next battle begins, and are then discarded. First-cast power remains banked until that cast. HP starts at 20 and cannot exceed 25; guard caps at 6; combined extra spell power caps at +4. Random retaliation only takes effect if the battle is still contested.</p><div class="guide-callout"><strong>Example: stacked cards</strong><p>Two Lantern in the Fog cards give +4 starting HP, so you begin the next battle at 24 HP. An additional Graveyard Snack raises this to 25 HP. A Lost and Found card also draws a random treasure.</p></div><p>During a match, your next-battle preview estimates these bonuses before random relic effects. The three decks recycle their own discards only when the corresponding draw pile is empty.</p><h3>Comeback card reference · '+Object.keys(ECHOES).length+' types / 25 cards</h3><div class="item-inventory-list">'+Object.keys(ECHOES).map(id=>itemCard("echo",id,{reference:true})).join("")+'</div></section>';
+    case "comeback":return '<section class="guide-body"><h2>Dead wizard cards</h2><p>Also called comeback cards: on elimination, your hand, committed spell and relics are discarded, and you immediately receive one comeback card. Draw one more at the start of every subsequent exchange while eliminated. You cannot cast until the next battle.</p><div class="guide-cycle"><div>☠ Eliminated</div><b>↓</b><div>Draw a card immediately</div><b>↓</b><div>Draw again each later exchange</div><b>↓</b><div>Next battle: apply stored bonuses once</div></div><p>Immediate effects resolve on draw and go to the discard pile. Delayed bonuses stack, apply when the next battle begins, and are then discarded. First-cast power remains banked until that cast. HP starts at 20 and cannot exceed 25; guard caps at 6; combined extra spell power caps at +4. Random retaliation only takes effect if the battle is still contested.</p><div class="guide-callout"><strong>Example: stacked cards</strong><p>Two Get Your Ass Up Lantern cards give +4 starting HP, so you begin the next battle at 24 HP. An additional Graveyard Gas-Station Burrito raises this to 25 HP. A Shit I Found in Hell card also draws a random treasure.</p></div><p>During a match, your next-battle preview estimates these bonuses before random relic effects. The three decks recycle their own discards only when the corresponding draw pile is empty.</p><h3>Comeback card reference · '+Object.keys(ECHOES).length+' types / 25 cards</h3><div class="item-inventory-list">'+Object.keys(ECHOES).map(id=>itemCard("echo",id,{reference:true})).join("")+'</div></section>';
     case "controls":return `<section class="guide-body"><h2>Controls and playback</h2><div class="guide-defs"><div><b>New match</b><span>Choose wizard appearance, player count, victory target, AI difficulty, and optional AI personalities. Starting a new match replaces unfinished progress after confirmation.</span></div><div><b>Guide</b><span>Open this rulebook during a match. Combat pauses until you close it.</span></div><div><b>Items</b><span>See held relics, pending comeback cards, and recent activity. You can also tap a wizard's item count.</span></div><div><b>Settings</b><span>Set step-by-step, slow, normal, fast, or instant playback. Manual dice waits for your own Roll your die button; the die result remains random.</span></div><div><b>History</b><span>Read recent item gains, losses, and activations. Combat log records spell results and other actions.</span></div><div><b>Saving</b><span>Your match and lifetime statistics save automatically in this browser. Continue saved match returns to your progress. Clearing site data or using another browser may remove access to your save.</span></div></div><h3>Playing tips</h3><ul><li>Use matching schools to increase power.</li><li>Use lighter spells to act before foes who may knock you out.</li><li>Check health, guard, equipped treasures and forecasts before committing.</li><li>Use step-by-step playback when learning the game.</li></ul></section>`;
     default:return "";
   }
@@ -664,7 +784,7 @@ if(a==="start"){if(s&&s.phase!=="matchover"){openModal("Replace saved match?","<
 if(a==="pause"){openModal("Playback settings",'<div class="field"><label>Combat speed</label>'+selectHTML("speed",SPEEDS,cfg.speed)+'</div><div class="field"><label>Dice</label>'+selectHTML("dice",["Auto","Manual"],cfg.dice)+'</div>'+btn("closeModal","Done","primary"));return}
 if(a==="closeModal"){closeModal();return}
 if(a==="handSort"){let sort=b.dataset.sort;if(screen==="game"&&s?.phase==="select"&&HAND_SORTS.some(([id])=>id===sort)){cfg.handSort=sort;write(PREFS,cfg);render()}return}
-if(a==="card"){let i=Number(b.dataset.index),c=CARDS[s.players[0].hand[i]];if(selected.some(x=>x.index===i)){selected=selected.filter(x=>x.index!==i);render();return}if(c.role==="Wild"){openModal("Assign Mystery Spark","<p>Choose a component slot.</p><div class='stack'>"+ROLES.map(r=>btn("wildRole",r,"",'data-index="'+i+'" data-role="'+r+'"')).join("")+"</div>")}else setSelection(i,c.role);return}
+if(a==="card"){let i=Number(b.dataset.index),c=CARDS[s.players[0].hand[i]];if(selected.some(x=>x.index===i)){selected=selected.filter(x=>x.index!==i);render();return}if(c.role==="Wild"){openModal("Assign Wild card","<p>Choose a component slot.</p><div class='stack'>"+ROLES.map(r=>btn("wildRole",r,"",'data-index="'+i+'" data-role="'+r+'"')).join("")+"</div>")}else setSelection(i,c.role);return}
 if(a==="wildRole"){let i=Number(b.dataset.index),r=b.dataset.role;closeModal();setSelection(i,r);return}
 if(a==="slot"){selected=selected.filter(x=>x.role!==b.dataset.role);render();return}if(a==="clear"){selected=[];render();return}
 if(a==="lock"){lockRound(s,selected,chosen);selected=[];chosen=null;playbackStage="announce";render();window.scrollTo(0,0);schedule();return}if(a==="step"){step();return}if(a==="nextBattle"){startBattle(s);selected=[];chosen=null;playbackStage="announce";render();window.scrollTo(0,0);return}
