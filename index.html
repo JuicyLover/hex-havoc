@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#161124">
+<meta name="application-name" content="Hex Havoc">
+<meta name="apple-mobile-web-app-title" content="Hex Havoc">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=033">
+<link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png?v=033">
 <title>Hex Havoc · TEST</title>
 <style>
 :root{color-scheme:dark;--bg:#120f1c;--panel:#201a30;--line:#3a324f;--ink:#fff6e8;--muted:#b5acc9;--gold:#ffc344;--hot:#f96b4b;--green:#70da9d;--safe:env(safe-area-inset-bottom,0px)}
@@ -190,8 +194,8 @@
 <body><main class="page" id="app"></main><div id="modal"></div>
 <script>
 /* ENGINE */
-/* Hex Havoc — original game engine, TEST 0.3.2 */
-const VERSION="0.3.2", BASE_HAND=8, MAX_GUARD=6, ROLES=["Focus","Twist","Burst"];
+/* Hex Havoc — original game engine, TEST 0.3.3 */
+const VERSION="0.3.3", BASE_HAND=8, MAX_GUARD=6, ROLES=["Focus","Twist","Burst"];
 const SCHOOLS={
  ember:{name:"Ember",icon:"🔥",color:"#ff783f"},
  grove:{name:"Grove",icon:"🌿",color:"#85d364"},
@@ -419,7 +423,7 @@ let cfg={count:4,wins:2,wizard:WIZARDS[0][0],difficulty:"Normal",speed:"Slow",di
 const HAND_SORTS=[["type","Type"],["element","Element"],["draw","Draw order"]];
 if(!HAND_SORTS.some(([id])=>id===cfg.handSort))cfg.handSort="type";
 const SPEEDS=["Step-by-step","Slow","Normal","Fast","Instant"], PLAY_DELAYS={Slow:[2600,4200],Normal:[1500,2400],Fast:[550,1000],Instant:[20,20]};
-let saved=read(SAVE,null),s=[VERSION,"0.3.1","0.3.0","0.2.1","0.2.0","0.1.0"].includes(saved?.state?.version)?saved.state:null,selected=s?saved?.selected||[]:[],chosen=s?saved?.chosen??null:null,screen="menu",timer=null,modalOpen=false,playbackStage=saved?.playbackStage==="result"?"result":"announce";
+let saved=read(SAVE,null),s=[VERSION,"0.3.2","0.3.1","0.3.0","0.2.1","0.2.0","0.1.0"].includes(saved?.state?.version)?saved.state:null,selected=s?saved?.selected||[]:[],chosen=s?saved?.chosen??null:null,screen="menu",timer=null,modalOpen=false,playbackStage=saved?.playbackStage==="result"?"result":"announce";
 if(!read(PREFS,{}).pacingV2){cfg.speed="Slow";cfg.pacingV2=true;if(s)s.settings.speed="Slow";}
 if(s?.version==="0.1.0")playbackStage=s.lastCast&&s.phase==="resolve"?"result":"announce";
 if(s&&s.version!==VERSION){s.version=VERSION;s.itemEvents??=[];if(s.phase==="battleover"||s.phase==="matchover")finishBattleCards(s)}
